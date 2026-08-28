@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Shipment {{ shipment.tracking_number }}</h2>
+<p>Order ID: {{ shipment.order.id }}</p>
+<p>Carrier: {{ shipment.carrier }}</p>
+<p>Estimated Delivery: {{ shipment.estimated_delivery }}</p>
+<p>Current Status: <strong id="current-status">{{ shipment.current_status }}</strong></p>
+<hr>
+
+<!-- Map container -->
+<div id="map" style="height: 400px; margin-bottom: 20px;"></div>
+
+<h3>Updates</h3>
+<ul id="updates-list" class="list-group mb-4">
+  {% for update in updates %}
+  <li class="list-group-item">
+    <strong>{{ update.timestamp|date:"Y-m-d H:i" }}</strong> - {{ update.status }}
+    {% if update.location %} at <em>{{ update.location }}</em>{% endif %}
+    {% if update.notes %}
+    <br><small>{{ update.notes }}</small>
+    {% endif %}
+  </li>
+  {% empty %}
+  <li class="list-group-item">No updates yet.</li>
+  {% endfor %}
+</ul>
+
+{% if request.user.role == 'supplier' or request.user.role == 'admin' %}
+<hr>
+<h3>Add Update</h3>
+<form method="post" action="{% url 'shipment_tracking:add_shipment_update' shipment.id %}" id="update-form">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
+    <input type="text" name="status" id="status" required class="form-control" placeholder="Enter status">
+  </div>
+  <div class="mb-3">
+    <label for="location" class="form-label">Location (optional)</label>
+    <input type="text" name="location" id="location" class="form-control" placeholder="Enter location">
+  </div>
+  <div class="mb-3">
+    <label for="notes" class="form-label">Notes</label>
+    <textarea name="notes" id="notes" rows="3" class="form-control" placeholder="Additional notes"></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Add Update</button>
+</form>
+{% endif %}
+
+<!-- Leaflet CSS and JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+// Use latest ShipmentUpdate coordinates, fallback to default if none
+{% if shipment.updates.exists %}
+  {% with latest=shipment.updates.first %}
+    var lat = parseFloat({{ latest.latitude|default:"51.505" }});
+    var lon = parseFloat({{ latest.longitude|default:"-0.09" }});
+  {% endwith %}
+{% else %}
+  var lat = 51.505;
+  var lon = -0.09;
+{% endif %}
+
+var map = L.map('map').setView([lat, lon], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors',
+  maxZoom: 19,
+}).addTo(map);
+
+var marker = L.marker([lat, lon]).addTo(map).bindPopup('Shipment current location').openPopup();
+
+const shipmentId = "{{ shipment.id }}";
+const socket = new WebSocket(`ws://${window.location.host}/ws/shipments/${shipmentId}/`);
+
+socket.onmessage = function(e) {
+  const data = JSON.parse(e.data);
+  console.log("Real-time shipment update received:", data);
+
+  const li = document.createElement('li');
+  li.className = 'list-group-item';
+
+  let content = `<strong>${data.timestamp}</strong> - ${data.status}`;
+  if (data.location) {
+    content += ` at <em>${data.location}</em>`;
+  }
+  if (data.notes) {
+    content += `<br><small>${data.notes}</small>`;
+  }
+  li.innerHTML = content;
+
+  const updatesList = document.getElementById('updates-list');
+  if (updatesList.children.length === 1 && updatesList.children[0].textContent.trim() === 'No updates yet.') {
+    updatesList.innerHTML = '';
+  }
+  updatesList.insertBefore(li, updatesList.firstChild);
+
+  document.getElementById('current-status').textContent = data.status;
+
+  // Update marker if new coordinates received
+  if (data.latitude != null && data.longitude != null) {
+    var newLatLng = new L.LatLng(data.latitude, data.longitude);
+    marker.setLatLng(newLatLng);
+    map.setView(newLatLng, map.getZoom());
+  }
+};
+
+socket.onclose = function(e) {
+  console.error("WebSocket closed unexpectedly");
+};
+</script>
+
+{% endblock %}

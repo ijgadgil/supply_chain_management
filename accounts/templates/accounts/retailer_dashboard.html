@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4">
+  <h2 class="mb-4 text-primary">Retailer Dashboard</h2>
+  <p class="lead">Manage your orders and track shipments.</p>
+
+  <div class="row g-4">
+
+    <!-- Orders -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">My Orders</h5>
+          <p class="card-text">
+            View orders you have placed and their status.
+          </p>
+          <a href="{% url 'order:order_list' %}" class="btn btn-primary">
+            View Orders
+          </a>
+          <a href="{% url 'order:create_order' %}" class="btn btn-outline-primary mt-2">
+            Place New Order
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shipments -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Shipments</h5>
+          <p class="card-text">
+            Track shipments related to your orders.
+          </p>
+          <a href="{% url 'shipment_tracking:shipment_list' %}" class="btn btn-primary">
+            Track Shipments
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory (Read Only) -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Inventory</h5>
+          <p class="card-text">
+            Browse available products and stock levels.
+          </p>
+          <a href="{% url 'inventory:inventory_list' %}" class="btn btn-secondary">
+            View Inventory
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

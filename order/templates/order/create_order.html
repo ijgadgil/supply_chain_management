@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Create New Order</h2>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ order_form.as_p }}
+  {{ formset.management_form }}
+  <table class="table" id="order-items-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Predicted Demand</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for form in formset.forms %}
+      <tr data-form-index="{{ forloop.counter0 }}">
+        <td>{{ form.product }}</td>
+        <td>{{ form.quantity }}</td>
+        <td>
+          <button type="button" class="btn btn-info btn-sm predict-btn" data-form-index="{{ forloop.counter0 }}">
+            Predict
+          </button>
+          <span id="prediction-{{ forloop.counter0 }}" class="ms-2"></span>
+        </td>
+        <td>
+          <!-- Delete button no checkbox -->
+          <button type="button" class="btn btn-danger btn-sm delete-btn" data-form-index="{{ forloop.counter0 }}">
+            Delete
+          </button>
+          {{ form.DELETE }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button type="submit" class="btn btn-primary">Place Order</button>
+</form>
+
+<script>
+  const formsetPrefix = "{{ formset.prefix }}";
+
+  document.querySelectorAll('.predict-btn').forEach(button => {
+    button.addEventListener('click', async function() {
+      const index = this.getAttribute('data-form-index');
+      const productSelect = document.querySelector(`#id_${formsetPrefix}-${index}-product`);
+
+      const productId = productSelect ? productSelect.value : null;
+      if (!productId) {
+        alert('Please select a product first.');
+        return;
+      }
+
+      // Forecast for next day
+      const nextDay = new Date();
+      nextDay.setDate(nextDay.getDate() + 1);
+      const dateParam = nextDay.toISOString().split('T')[0];
+
+      const predictionSpan = document.getElementById(`prediction-${index}`);
+      predictionSpan.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Predicting...';
+
+      try {
+        const response = await fetch(`/forecast/${productId}/?date=${dateParam}`);
+        const data = await response.json();
+        if (data.forecast_quantity !== undefined && data.forecast_quantity !== null) {
+          predictionSpan.innerText = `Forecast: ${data.forecast_quantity}`;
+        } else if (data.error) {
+          predictionSpan.innerText = `Error: ${data.error}`;
+        } else {
+          predictionSpan.innerText = 'Forecast unavailable';
+        }
+      } catch (error) {
+        predictionSpan.innerText = 'Error fetching forecast';
+      }
+    });
+  });
+
+  // Delete button hides the row and marks DELETE checkbox
+  document.querySelectorAll('.delete-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const index = this.getAttribute('data-form-index');
+      const row = document.querySelector(`tr[data-form-index="${index}"]`);
+      const deleteCheckbox = document.querySelector(`#id_${formsetPrefix}-${index}-DELETE`);
+      if (deleteCheckbox) {
+        deleteCheckbox.checked = true;
+      }
+      if (row) {
+        row.style.display = 'none';
+      }
+    });
+  });
+</script>
+{% endblock %}

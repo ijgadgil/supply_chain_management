@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3 text-primary">My Shipments</h2>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Tracking Number</th>
+        <th>Order ID</th>
+        <th>Carrier</th>
+        <th>Current Status</th>
+        <th>Estimated Delivery</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for shipment in shipments %}
+      <tr>
+        <td>{{ shipment.tracking_number }}</td>
+        <td>{{ shipment.order.id }}</td>
+        <td>{{ shipment.carrier }}</td>
+        <td>{{ shipment.current_status }}</td>
+        <td>{{ shipment.estimated_delivery }}</td>
+        <td>
+          <a href="{% url 'shipment_tracking:shipment_detail' shipment_id=shipment.id %}" class="btn btn-sm btn-primary">View Details</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center">No shipments found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

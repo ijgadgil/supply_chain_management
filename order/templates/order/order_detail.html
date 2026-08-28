@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block content %}
+<h2>Order Details - Order #{{ order.id }}</h2>
+
+<p><strong>Retailer:</strong> {{ order.retailer.get_full_name|default:order.retailer.username }}</p>
+<p><strong>Supplier:</strong> {{ order.supplier.get_full_name|default:order.supplier.username }}</p>
+<p><strong>Status:</strong> {{ order.get_status_display }}</p>
+<p><strong>Created At:</strong> {{ order.created_at|localtime|date:"M d, Y, P" }}</p>
+<p><strong>Last Updated:</strong> {{ order.updated_at|localtime|date:"M d, Y, P" }}</p>
+
+<h3>Items</h3>
+<ul>
+  {% for item in order.items.all %}
+    <li>{{ item.quantity }} x {{ item.product.name }}</li>
+  {% empty %}
+    <li>No items in this order.</li>
+  {% endfor %}
+</ul>
+
+<h3>Status History</h3>
+<ul>
+  {% for history in order.status_history.all %}
+    <li>{{ history.timestamp|localtime|date:"M d, Y, P" }}: {{ history.previous_status }} → {{ history.new_status }} by {{ history.updated_by.username }}</li>
+  {% empty %}
+    <li>No status updates yet.</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

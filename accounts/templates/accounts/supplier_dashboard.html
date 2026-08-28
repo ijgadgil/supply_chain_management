@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4 text-primary">Supplier Dashboard</h2>
+  <p class="lead">Quick access to your inventory, orders, and shipments.</p>
+
+  <div class="row g-4">
+
+    <!-- Inventory Card -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Inventory</h5>
+          <p class="card-text">View and manage your products and stock levels.</p>
+          <a href="{% url 'inventory:inventory_list' %}" class="btn btn-primary">Go to Inventory</a>
+          <a href="{% url 'inventory:add_product' %}" class="btn btn-outline-primary mt-2">Add Product</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Card -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Orders</h5>
+          <p class="card-text">View all orders placed to you and update order status.</p>
+          <a href="{% url 'order:order_list' %}" class="btn btn-primary">View Orders</a>
+          <a href="{% url 'order:create_order' %}" class="btn btn-outline-primary mt-2">Create Order</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shipments Card -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Shipments</h5>
+          <p class="card-text">Track shipments related to your orders in real-time.</p>
+          <a href="{% url 'shipment_tracking:shipment_list' %}" class="btn btn-primary">View Shipments</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

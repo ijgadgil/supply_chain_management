@@ -1,0 +1,53 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+
+# --- Virtual environment ---
+venv/
+env/
+.venv/
+
+# --- Django ---
+db.sqlite3
+db.sqlite3-journal
+*.log
+media/
+staticfiles/
+
+# --- Environment / secrets ---
+.env
+.env.*
+*.pem
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- ML experiment artifacts (GNN exploration, not the shipped model) ---
+demand_gnn_model.pth
+demand_gnn_model_v2.pth
+demand_gnn_model_v3.pth
+demand_gnn_model_v4.pth
+product_graph_pyg.pt
+product_supply_chain_graph.pkl
+test_graph.pkl
+
+# NOTE: xgboost_demand_model.pkl is left OUT of this ignore list on purpose,
+# since it's the model your app actually loads at runtime (see demand_forecast/utils.py).
+# If you'd rather not commit a binary model file to git, remove it from the repo
+# and instead add a step in your README to regenerate it by running:
+#   python train_xgboost_demand.py
+
+# --- Large / generated data files (regenerable via your insert_*.py / export_*.py scripts) ---
+demand_history_full.csv
+demand_train.csv
+demand_test.csv
+product_demand.csv
+products_with_features.csv
+orders.csv
+products.csv
